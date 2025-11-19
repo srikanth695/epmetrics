@@ -1,0 +1,11 @@
+[Unit]
+Description=Bash Metrics Exporter
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/bash-metrics-exporter
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
