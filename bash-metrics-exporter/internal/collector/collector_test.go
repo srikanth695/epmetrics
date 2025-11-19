@@ -7,7 +7,7 @@ import (
 )
 
 func TestCollectMetrics(t *testing.T) {
-	output, err := exec.Command("/path/to/your/scripts/collect.sh").Output()
+	output, err := exec.Command("bash", "scripts/collect.sh").Output()
 	if err != nil {
 		t.Fatalf("Failed to execute script: %v", err)
 	}

@@ -3,35 +3,28 @@ package main
 import (
 	"log"
 	"net/http"
-	"os"
-	"os/exec"
 	"time"
+
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"your_module_path/internal/collector"
 )
 
-const metricsPath = "/metrics"
-
-func metricsHandler(w http.ResponseWriter, r *http.Request) {
-	cmd := exec.Command("/bin/bash", "scripts/collect.sh")
-	output, err := cmd.Output()
-	if err != nil {
-		http.Error(w, "Failed to collect metrics", http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
-	w.Write(output)
-}
-
 func main() {
-	http.HandleFunc(metricsPath, metricsHandler)
+	// Register the metrics collector
+	collector := collector.NewCollector()
+	prometheus.MustRegister(collector)
 
+	// Set up the HTTP server
+	http.Handle("/metrics", promhttp.Handler())
 	server := &http.Server{
-		Addr:         ":9055",
-		WriteTimeout: 15 * time.Second,
-		ReadTimeout:  15 * time.Second,
+		Addr:         ":8080",
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
 	}
 
 	log.Println("Starting metrics exporter on :8080")
 	if err := server.ListenAndServe(); err != nil {
-		log.Fatalf("Could not start server: %s\n", err)
+		log.Fatalf("Error starting server: %v", err)
 	}
 }

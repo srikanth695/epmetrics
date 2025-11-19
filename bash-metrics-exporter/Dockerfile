@@ -5,11 +5,9 @@ WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
 
-COPY cmd/ ./cmd/
-COPY internal/ ./internal/
-COPY scripts/ ./scripts/
+COPY . .
 
-RUN go build -o bash-metrics-exporter ./cmd/exporter/main.go
+RUN go build -o bash-metrics-exporter ./cmd/exporter
 
 FROM alpine:latest
 

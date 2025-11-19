@@ -1,15 +1,12 @@
 #!/bin/bash
 
-# Collect metrics from the system and output in Prometheus format
+# Collect specific metrics and output in a format compatible with Prometheus
 
-# Example metric: CPU usage
-cpu_usage=$(top -bn1 | grep "Cpu(s)" | sed "s/.*, *\([0-9.]*\)%* id.*/\1/" | awk '{print 100 - $1}')
-echo "cpu_usage ${cpu_usage}"
+# Example metric collection
+# Replace the following line with the actual commands to collect your metrics
+metric_value=$(some_command_to_collect_metric)
 
-# Example metric: Memory usage
-mem_total=$(grep MemTotal /proc/meminfo | awk '{print $2}')
-mem_free=$(grep MemFree /proc/meminfo | awk '{print $2}')
-mem_used=$((mem_total - mem_free))
-echo "memory_usage ${mem_used}"
-
-# Add more metrics as needed
+# Output the metric in Prometheus format
+echo "# HELP my_metric This is a description of my_metric"
+echo "# TYPE my_metric gauge"
+echo "my_metric $metric_value"

@@ -1,64 +1,67 @@
-# Bash Metrics Exporter
+# bash-metrics-exporter
 
 ## Overview
-The Bash Metrics Exporter is a lightweight service designed to collect metrics from a Bash script and expose them in a format compatible with Prometheus. This project is built in Go and can be run as a service on Rocky Linux 9.5.
+The Bash Metrics Exporter is a Prometheus-compatible metrics exporter that collects metrics from a specified bash script and exposes them via an HTTP server. This project is designed to facilitate monitoring of system metrics in a standardized format.
 
-## Features
-- Executes a specified Bash script to gather metrics.
-- Exposes metrics over HTTP for Prometheus scraping.
-- Can be run as a systemd service for easy management.
+## Project Structure
+```
+bash-metrics-exporter
+├── cmd
+│   └── exporter
+│       └── main.go          # Entry point for the metrics exporter application
+├── internal
+│   └── collector
+│       ├── collector.go     # Logic for collecting metrics from the bash script
+│       └── collector_test.go # Unit tests for the collector functions
+├── scripts
+│   └── collect.sh           # Bash script that collects specific metrics
+├── systemd
+│   └── bash-metrics-exporter.service # Systemd service configuration
+├── Dockerfile                # Instructions to build a Docker image for the exporter
+├── go.mod                    # Go module definition file
+├── LICENSE                   # Licensing information for the project
+├── Makefile                  # Build instructions and commands for the project
+└── README.md                 # Documentation for the project
+```
 
 ## Getting Started
 
 ### Prerequisites
 - Go 1.16 or later
-- Rocky Linux 9.5
-- Prometheus for scraping metrics
+- Docker (optional, for containerization)
+- Systemd (for running as a service)
 
-### Installation
-1. Clone the repository:
-   ```
-   git clone https://github.com/yourusername/bash-metrics-exporter.git
-   cd bash-metrics-exporter
-   ```
-
-2. Build the project:
-   ```
-   make build
-   ```
-
-3. Install the systemd service:
-   Copy the `bash-metrics-exporter.service` file to `/etc/systemd/system/`:
-   ```
-   sudo cp systemd/bash-metrics-exporter.service /etc/systemd/system/
-   ```
-
-4. Start the service:
-   ```
-   sudo systemctl start bash-metrics-exporter
-   sudo systemctl enable bash-metrics-exporter
-   ```
-
-### Usage
-Once the service is running, you can access the metrics at:
+### Building the Project
+To build the project, navigate to the root directory of the project and run:
 ```
-http://localhost:8080/metrics
+make build
 ```
 
-### Running Tests
-To run the tests for the collector:
+### Running the Exporter
+You can run the exporter directly using the following command:
 ```
-make test
+go run cmd/exporter/main.go
+```
+
+Alternatively, you can run it as a systemd service. First, copy the service file to the systemd directory:
+```
+sudo cp systemd/bash-metrics-exporter.service /etc/systemd/system/
+```
+Then, enable and start the service:
+```
+sudo systemctl enable bash-metrics-exporter
+sudo systemctl start bash-metrics-exporter
 ```
 
 ### Docker
-To build the Docker image:
+To build and run the exporter in a Docker container, use the following command:
 ```
-make docker
+docker build -t bash-metrics-exporter .
+docker run -p 8080:8080 bash-metrics-exporter
 ```
+
+### License
+This project is licensed under the MIT License. See the LICENSE file for more details.
 
 ## Contributing
-Contributions are welcome! Please open an issue or submit a pull request for any enhancements or bug fixes.
-
-## License
-This project is licensed under the MIT License. See the LICENSE file for details.
+Contributions are welcome! Please open an issue or submit a pull request for any improvements or bug fixes.
